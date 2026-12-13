@@ -72,14 +72,14 @@ describe('InMemoryLogStore', () => {
     expect(result[0].message).toBe('Payment failed');
   });
 
-    it('filters by service', async () => {
-      const store = new InMemoryLogStore();
-      await store.save(makeLog({ service: 'payments' }));
-      await store.save(makeLog({ service: 'users' }));
+  it('filters by service', async () => {
+    const store = new InMemoryLogStore();
+    await store.save(makeLog({ service: 'payments' }));
+    await store.save(makeLog({ service: 'users' }));
 
-      const result = await store.search({ service: 'payments' });
+    const result = await store.search({ service: 'payments' });
 
-      expect(result).toHaveLength(1);
-      expect(result[0].service).toBe('payments');
-    });
+    expect(result).toHaveLength(1);
+    expect(result[0].service).toBe('payments');
+  });
 });
