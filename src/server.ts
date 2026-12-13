@@ -1,16 +1,12 @@
-import Fastify from 'fastify';
+import { buildApp } from './app.ts';
+import { InMemoryLogStore } from './store/in-memory-log-store.ts';
 
-const fastify = Fastify({
-  logger: true,
-});
-
-fastify.get('/health', async function () {
-  return { status: 'ok' };
-});
+const store = new InMemoryLogStore();
+const app = buildApp(store, { logger: true });
 
 try {
-  await fastify.listen({ port: 3000 });
+  await app.listen({ port: 3000 });
 } catch (err) {
-  fastify.log.error(err);
+  app.log.error(err);
   process.exit(1);
 }
