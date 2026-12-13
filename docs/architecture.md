@@ -11,12 +11,12 @@ An app sends a log as JSON to `POST /logs`. The server then:
 
 ## Layers
 
-| Layer | Its job |
-|---|---|
-| Route | Handles HTTP: takes the request in and sends the response with a status code. |
+| Layer      | Its job                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Route      | Handles HTTP: takes the request in and sends the response with a status code.                               |
 | Validation | Checks that the log has the required fields with valid values (`timestamp`, `level`, `service`, `message`). |
-| Service | The logic: takes a valid log and asks the LogStore to save it. Also runs searches. |
-| LogStore | Stores logs and finds them again. |
+| Service    | The logic: takes a valid log and asks the LogStore to save it. Also runs searches.                          |
+| LogStore   | Stores logs and finds them again.                                                                           |
 
 Each layer only talks to the one below it.
 
@@ -57,12 +57,12 @@ An app sends a log as JSON to `POST /logs`. The server then:
 
 ## Layers
 
-| Layer | Its job |
-|---|---|
-| Route | Handles HTTP: takes the request in and sends the response with a status code. |
+| Layer      | Its job                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Route      | Handles HTTP: takes the request in and sends the response with a status code.                               |
 | Validation | Checks that the log has the required fields with valid values (`timestamp`, `level`, `service`, `message`). |
-| Service | The logic: takes a valid log and asks the LogStore to save it. Also runs searches. |
-| LogStore | Stores logs and finds them again. |
+| Service    | The logic: takes a valid log and asks the LogStore to save it. Also runs searches.                          |
+| LogStore   | Stores logs and finds them again.                                                                           |
 
 Each layer only talks to the one below it.
 
@@ -103,12 +103,12 @@ An app sends a log as JSON to `POST /logs`. The server then:
 
 ## Layers
 
-| Layer | Its job |
-|---|---|
-| Route | Handles HTTP: takes the request in and sends the response with a status code. |
+| Layer      | Its job                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Route      | Handles HTTP: takes the request in and sends the response with a status code.                               |
 | Validation | Checks that the log has the required fields with valid values (`timestamp`, `level`, `service`, `message`). |
-| Service | The logic: takes a valid log and asks the LogStore to save it. Also runs searches. |
-| LogStore | Stores logs and finds them again. |
+| Service    | The logic: takes a valid log and asks the LogStore to save it. Also runs searches.                          |
+| LogStore   | Stores logs and finds them again.                                                                           |
 
 Each layer only talks to the one below it.
 
