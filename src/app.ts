@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import type { Log } from './log.ts';
-import type { LogStore } from './store/log-store.ts';
-import { logSchema } from './log-schema.ts';
+import type { LogFilters, LogStore } from './store/log-store.ts';
+import { logSchema, searchQuerySchema } from './log-schema.ts';
 
 export function buildApp(store: LogStore, options: { logger?: boolean } = {}) {
   const app = Fastify({ logger: options.logger ?? false });
@@ -20,6 +20,15 @@ export function buildApp(store: LogStore, options: { logger?: boolean } = {}) {
     async (request, reply) => {
       await store.save(request.body);
       return reply.status(201).send();
+    },
+  );
+
+  app.get<{ Querystring: LogFilters }>(
+    '/logs',
+    { schema: { querystring: searchQuerySchema } },
+    async (request) => {
+      const logs = await store.search(request.query);
+      return { logs };
     },
   );
 
