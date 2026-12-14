@@ -61,3 +61,29 @@ describe('POST /logs', () => {
     expect(await store.search({})).toHaveLength(0);
   });
 });
+
+describe('GET /logs', () => {
+  it('returns logs filtered by level', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store);
+    await store.save({
+      timestamp: '2026-12-14T10:00:00.000Z',
+      level: 'info',
+      service: 'payments',
+      message: 'Payment received',
+    });
+    await store.save({
+      timestamp: '2026-12-14T11:00:00.000Z',
+      level: 'error',
+      service: 'payments',
+      message: 'Card declined',
+    });
+
+    const response = await app.inject({ method: 'GET', url: '/logs?level=error' });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    expect(body.logs).toHaveLength(1);
+    expect(body.logs[0].message).toBe('Card declined');
+  });
+});
