@@ -5,6 +5,28 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+let url: string | undefined;
+const urlIndex = process.argv.indexOf('--url');
+if (urlIndex !== -1) {
+  url = process.argv[urlIndex + 1];
+  if (!url) {
+    console.error('Please provide a valid URL after --url');
+    process.exit(1);
+  }
+}
+
+async function sendLog(url: string, log: Log): Promise<void> {
+  const response = await fetch(`${url}/logs`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(log),
+  });
+
+  if (!response.ok) {
+    console.error(`Server answered ${response.status}`);
+  }
+}
+
 const countIndex = process.argv.indexOf('--count');
 if (countIndex === -1) {
   console.error('Please provide a count using --count <number>');
@@ -46,6 +68,15 @@ for (let i = 0; i < count; i++) {
   } else {
     log = createRandomLog();
   }
+  if (url) {
+    try {
+      await sendLog(url, log);
+    } catch {
+      console.error('Failed to send log to server at', url);
+      process.exit(1);
+    }
+  } else {
+    console.log(JSON.stringify(log));
+  }
   await sleep(delayMs);
-  console.log(JSON.stringify(log));
 }

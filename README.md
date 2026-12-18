@@ -44,16 +44,23 @@ You need [Node.js](https://nodejs.org) 22.18 or newer (for example from nodejs.o
 
 ## Generating logs
 
-| Flag          | Required | What it does                                                                 |
-| ------------- | -------- | ---------------------------------------------------------------------------- |
-| `--count <n>` | yes      | How many logs to create                                                      |
-| `--rate <n>`  | no       | How many logs per second. Without it, logs are created as fast as possible   |
-| `--bursts`    | no       | Sometimes starts an error burst: 10–30 errors in a row from the same service |
+| Flag              | Required | What it does                                                                 |
+| ----------------- | -------- | ---------------------------------------------------------------------------- |
+| `--count <n>`     | yes      | How many logs to create                                                      |
+| `--rate <n>`      | no       | How many logs per second. Without it, logs are created as fast as possible   |
+| `--bursts`        | no       | Sometimes starts an error burst: 10–30 errors in a row from the same service |
+| `--url <address>` | no       | Sends each log to the TraceHub server at this address instead of printing it |
 
 Example: 1,000 logs at 50 per second, with error bursts:
 
 ```
 node src/generate.ts --count 1000 --rate 50 --bursts
+```
+
+To send logs to a running server, start it with `npm start`, then in a second terminal:
+
+```
+node src/generate.ts --count 100 --url http://localhost:3000
 ```
 
 ## Development
