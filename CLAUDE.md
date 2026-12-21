@@ -16,8 +16,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 21 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, and the deployment to Render (TRA-29).
-- Next, in this order (Linear): TRA-26 React + Vite setup, TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), and the React + Vite setup (TRA-26).
+- Next, in this order (Linear): TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -49,6 +49,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - `src/store/in-memory-log-store.ts`: keeps logs in an array, and returns search results newest first.
 - `src/generator.ts` and `src/generate.ts`: the fake-log generator and its command-line script.
 - `docs/architecture.md`: request flow, layers and testing.
+- `web/`: the React site, built with Vite. It has its own `tsconfig.json` and shares the root `package.json`. `main.tsx` puts the `App` component on the page.
 
 ## API
 
@@ -72,11 +73,13 @@ node src/generate.ts --count 20 --url http://localhost:3000   # send them to the
 npm test
 npm run lint
 npx tsc
+npx tsc -p web                                    # type check the site
+npm run dev:web                                   # start the site on port 5173
 npm run format
 npx prettier --check .
 ```
 
-Before every commit, run the same checks CI runs: lint, `npx tsc`, `npm test` and `npx prettier --check .`.
+Before every commit, run the same checks CI runs: lint, `npx tsc`, `npx tsc -p web`, `npm test` and `npx prettier --check .`.
 
 ## Git and PRs
 
