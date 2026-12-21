@@ -16,8 +16,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 21 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests and CI.
-- Next, in this order (Linear): TRA-29 deploy to Render, TRA-26 React + Vite setup, TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, and the deployment to Render (TRA-29).
+- Next, in this order (Linear): TRA-26 React + Vite setup, TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -25,7 +25,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## Deployment plan
 
 - Render, free plan. One web service serves both the API and the React site.
-- Render deploys automatically on every merge to main.
+- Render deploys automatically on every merge to main, after the CI checks pass.
 - The server must listen on host `0.0.0.0` and on the port from the `PORT` environment variable.
 - The free plan sleeps after 15 idle minutes, and logs are kept in memory. So demo mode adds sample logs when the server starts.
 
@@ -42,7 +42,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## Structure
 
 - `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own.
-- `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on port 3000.
+- `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/log.ts`: the `Log` type.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
 - `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`) and `LogFilters`.
