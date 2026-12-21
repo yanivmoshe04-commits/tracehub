@@ -43,7 +43,6 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## Structure
 
 - `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder.
-
 - `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/log.ts`: the `Log` type.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
