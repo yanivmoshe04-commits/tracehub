@@ -61,6 +61,48 @@ describe('POST /logs', () => {
     expect(response.statusCode).toBe(400);
     expect(await store.search({})).toHaveLength(0);
   });
+
+  it('saves attributes that are text, numbers or booleans', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store);
+    const attributes = { orderId: '123', durationMs: 45, retried: true };
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/logs',
+      payload: {
+        timestamp: '2026-12-13T14:00:00.000Z',
+        level: 'error',
+        service: 'payments',
+        message: 'Card declined',
+        attributes,
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const saved = await store.search({});
+    expect(saved[0].attributes).toEqual(attributes);
+  });
+
+  it('returns 400 when an attribute is an object', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/logs',
+      payload: {
+        timestamp: '2026-12-13T14:00:00.000Z',
+        level: 'error',
+        service: 'payments',
+        message: 'Card declined',
+        attributes: { user: { id: 1 } },
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(await store.search({})).toHaveLength(0);
+  });
 });
 
 describe('GET /logs', () => {

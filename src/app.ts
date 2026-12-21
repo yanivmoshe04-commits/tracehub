@@ -5,7 +5,11 @@ import { logSchema, searchQuerySchema } from './log-schema.ts';
 import fastifyStatic from '@fastify/static';
 
 export function buildApp(store: LogStore, options: { logger?: boolean; webRoot?: string } = {}) {
-  const app = Fastify({ logger: options.logger ?? false });
+  const app = Fastify({
+    logger: options.logger ?? false,
+    // An attribute value can be one of several types, and the validator warns about that by default.
+    ajv: { customOptions: { allowUnionTypes: true } },
+  });
 
   if (options.webRoot) {
     app.register(fastifyStatic, { root: options.webRoot });

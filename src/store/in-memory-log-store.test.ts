@@ -48,6 +48,21 @@ describe('InMemoryLogStore', () => {
     expect(result[0].timestamp).toBe('2026-12-08T10:00:00.000Z');
   });
 
+  it('compares timestamps from different time zones as moments in time', async () => {
+    const store = new InMemoryLogStore();
+    // 12:00+02:00 is 10:00 UTC, so it is older than 11:00 UTC.
+    await store.save(makeLog({ timestamp: '2026-12-08T12:00:00+02:00', message: 'older' }));
+    await store.save(makeLog({ timestamp: '2026-12-08T11:00:00Z', message: 'newer' }));
+
+    const all = await store.search({});
+    const fromLater = await store.search({ from: '2026-12-08T10:30:00Z' });
+    const toEarlier = await store.search({ to: '2026-12-08T10:30:00Z' });
+
+    expect(all.map((log) => log.message)).toEqual(['newer', 'older']);
+    expect(fromLater.map((log) => log.message)).toEqual(['newer']);
+    expect(toEarlier.map((log) => log.message)).toEqual(['older']);
+  });
+
   it('filters by limit', async () => {
     const store = new InMemoryLogStore();
     await store.save(makeLog({ timestamp: '2026-12-08T09:00:00.000Z' }));

@@ -9,7 +9,10 @@ export const logSchema = {
     },
     service: { type: 'string', minLength: 1 },
     message: { type: 'string', minLength: 1 },
-    attributes: { type: 'object' },
+    attributes: {
+      type: 'object',
+      additionalProperties: { type: ['string', 'number', 'boolean'] },
+    },
   },
 } as const;
 
