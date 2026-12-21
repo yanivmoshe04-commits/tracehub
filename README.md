@@ -4,7 +4,7 @@ A logs-first monitoring platform, inspired by [SigNoz](https://signoz.io).
 
 Apps send their logs to TraceHub, which stores them in ClickHouse and lets developers search them. When something breaks, they can see what happened and why.
 
-**Status:** work in progress. Right now TraceHub has a fake-log generator: you choose how many logs to create, how fast, and whether to simulate error bursts.
+**Status:** work in progress. The server can receive logs over HTTP and search them by time, level, service and text. Logs are kept in memory for now, so they are lost when the server restarts. The log screen and ClickHouse storage come next.
 
 ## Version 1 (in progress)
 
