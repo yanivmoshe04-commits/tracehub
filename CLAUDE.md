@@ -2,21 +2,86 @@
 
 A logs-first monitoring platform inspired by SigNoz. A learning and portfolio project.
 
-## Current state
-
-- Version 1 is logs only: an app sends logs, TraceHub stores them in ClickHouse, and a React screen searches them.
-- Now: stage 1 of 6, TypeScript basics and a fake-log generator.
-- Stack: TypeScript (strict). Node.js 26 runs .ts files directly, and tsc checks types. Runs inside WSL (Ubuntu).
-
 ## How to help me (I'm learning)
 
+- Talk to me in English.
+- Before a new task, explain in simple words what problem it solves and why. Only then move to code or commands. Don't rush ahead.
 - I write the code. Don't create or edit files unless I explicitly ask.
 - Give hints and direction first. Show full code only when I ask for it.
-- Explain why, briefly, and point out mistakes and risks in my code.
+- Go one step at a time. When a step is done, give a short recap of what we built and why, then move to the next step.
+- Point out mistakes and risks in my code directly. Be friendly, but don't sugarcoat.
 - For important decisions, show the options and trade-offs, and let me choose.
 - Put code, commands and variable names in code blocks, on their own lines.
+- You may read any file and run the checks below without asking. I run git commands myself: never commit, push or merge.
+
+## Current state (updated 21 Dec 2026)
+
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests and CI.
+- Next, in this order (Linear): TRA-29 deploy to Render, TRA-26 React + Vite setup, TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
+- Club demo: 25 Jan 2027. It must be online, not local.
+- Course submission: 2 Jul 2027.
+- Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
+
+## Deployment plan
+
+- Render, free plan. One web service serves both the API and the React site.
+- Render deploys automatically on every merge to main.
+- The server must listen on host `0.0.0.0` and on the port from the `PORT` environment variable.
+- The free plan sleeps after 15 idle minutes, and logs are kept in memory. So demo mode adds sample logs when the server starts.
+
+## Stack and code rules
+
+- TypeScript (strict), run directly by Node.js with no build step. Node 22.18 or newer. I use Node 26 locally, and CI uses 22. Runs inside WSL (Ubuntu).
+- Relative imports end in `.ts`, not `.js`.
+- Type-only imports use `import type`.
+- `erasableSyntaxOnly` is on, so no `enum`, `namespace` or constructor parameter properties.
+- Use async/await, not `.then()` chains.
+- Fastify 5 for the server. Vitest for tests. ESLint and Prettier (single quotes, line width 100).
+- TypeScript is pinned to `~6.0.0`, because typescript-eslint needs a version below 6.1. Don't upgrade it, don't upgrade npm to a new major version, and don't add dependencies without asking.
+
+## Structure
+
+- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own.
+- `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on port 3000.
+- `src/log.ts`: the `Log` type.
+- `src/log-schema.ts`: the JSON schemas for a log and for search filters.
+- `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`) and `LogFilters`.
+- `src/store/in-memory-log-store.ts`: keeps logs in an array, and returns search results newest first.
+- `src/generator.ts` and `src/generate.ts`: the fake-log generator and its command-line script.
+- `docs/architecture.md`: request flow, layers and testing.
+
+## API
+
+- `GET /health` returns `{ status: 'ok' }`.
+- `POST /logs` returns 201 when saved, or 400 when the log is invalid. Required: `timestamp` (ISO), `level` (debug, info, warn or error), `service`, `message`. Optional: `attributes`.
+- `GET /logs` takes the optional filters `from`, `to`, `level`, `service`, `text` and `limit` (default 100, max 1000). It returns `{ logs }`, newest first.
+
+## Tests
+
+- Test files sit next to the file they test: `<name>.test.ts`.
+- Test through the public API, with `app.inject()` or the store's methods. Never read private fields.
+- Each test creates its own fresh `InMemoryLogStore`.
+- Don't assert exact random values.
 
 ## Commands
 
-- Run a file: node src/<file>.ts
-- Check types: npx tsc
+```
+npm start                                         # start the server on port 3000
+node src/generate.ts --count 20                   # print 20 fake logs
+node src/generate.ts --count 20 --url http://localhost:3000   # send them to the server
+npm test
+npm run lint
+npx tsc
+npm run format
+npx prettier --check .
+```
+
+Before every commit, run the same checks CI runs: lint, `npx tsc`, `npm test` and `npx prettier --check .`.
+
+## Git and PRs
+
+- Never commit to main. It's protected: changes go through a PR, and the CI check must pass.
+- Tasks live in Linear (team TraceHub, ids TRA-n). The branch name comes from Linear: `yanivmoshe04/tra-<n>-<title>`.
+- One thing per PR, under about 1,000 lines and 20 files.
+- The PR description says what changed and how to test it.
+- After a merge: `git switch main`, `git pull`, `git branch -d <branch>`.
