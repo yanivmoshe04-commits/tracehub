@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildApp } from './app.ts';
 import { InMemoryLogStore } from './store/in-memory-log-store.ts';
+import { join } from 'node:path';
 
 describe('POST /logs', () => {
   it('saves the log and returns 201', async () => {
@@ -85,5 +86,17 @@ describe('GET /logs', () => {
     const body = response.json();
     expect(body.logs).toHaveLength(1);
     expect(body.logs[0].message).toBe('Card declined');
+  });
+});
+
+describe('GET /', () => {
+  it('serves the site from webRoot', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store, { webRoot: join(import.meta.dirname, '../web') });
+
+    const response = await app.inject({ method: 'GET', url: '/' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toContain('<title>TraceHub</title>');
   });
 });

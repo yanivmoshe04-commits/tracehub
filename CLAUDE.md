@@ -16,8 +16,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 21 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), and the React + Vite setup (TRA-26).
-- Next, in this order (Linear): TRA-30 Fastify serves the site, TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), and Fastify serving the built site (TRA-30).
+- Next, in this order (Linear): TRA-27 log table, TRA-28 filters on the site, TRA-31 demo mode.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -28,6 +28,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Render deploys automatically on every merge to main, after the CI checks pass.
 - The server must listen on host `0.0.0.0` and on the port from the `PORT` environment variable.
 - The free plan sleeps after 15 idle minutes, and logs are kept in memory. So demo mode adds sample logs when the server starts.
+- Render's Build Command is `npm ci && npm run build`. `web/dist` is not in Git, so Render builds the site on every deploy.
 
 ## Stack and code rules
 
@@ -41,7 +42,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Structure
 
-- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own.
+- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder.
+
 - `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/log.ts`: the `Log` type.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
@@ -75,6 +77,7 @@ npm run lint
 npx tsc
 npx tsc -p web                                    # type check the site
 npm run dev:web                                   # start the site on port 5173
+npm run build                                     # build the site into web/dist
 npm run format
 npx prettier --check .
 ```

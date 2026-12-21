@@ -2,9 +2,14 @@ import Fastify from 'fastify';
 import type { Log } from './log.ts';
 import type { LogFilters, LogStore } from './store/log-store.ts';
 import { logSchema, searchQuerySchema } from './log-schema.ts';
+import fastifyStatic from '@fastify/static';
 
-export function buildApp(store: LogStore, options: { logger?: boolean } = {}) {
+export function buildApp(store: LogStore, options: { logger?: boolean; webRoot?: string } = {}) {
   const app = Fastify({ logger: options.logger ?? false });
+
+  if (options.webRoot) {
+    app.register(fastifyStatic, { root: options.webRoot });
+  }
 
   app.get('/health', async function () {
     return { status: 'ok' };
