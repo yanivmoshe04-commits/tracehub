@@ -15,7 +15,7 @@ Apps send their logs to TraceHub, which stores them in ClickHouse and lets devel
 
 ## Tech stack
 
-TypeScript and Node.js. Planned: ClickHouse, PostgreSQL and React.
+TypeScript, Node.js, Fastify, React and Vite. Planned: ClickHouse and PostgreSQL.
 
 ## Getting started
 
@@ -65,10 +65,12 @@ node src/generate.ts --count 100 --url http://localhost:3000
 
 ## Development
 
-Run these before every commit:
+Useful commands. Run the checks before every commit:
 
 ```
 npx tsc            # type check
+npx tsc -p web     # type check the site
+npm run dev:web    # start the site for development
 npm run lint       # find likely mistakes
 npm run format     # format the code with Prettier
 ```
