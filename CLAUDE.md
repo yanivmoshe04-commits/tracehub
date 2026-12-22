@@ -14,10 +14,10 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Put code, commands and variable names in code blocks, on their own lines.
 - You may read any file and run the checks below without asking. I run git commands myself: never commit, push or merge.
 
-## Current state (updated 21 Dec 2026)
+## Current state (updated 22 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), and tests for the site.
-- Next, in this order (Linear): TRA-28 filters on the site, TRA-31 demo mode.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, and level, service and text filters on the site (TRA-28).
+- Next, in this order (Linear): TRA-31 demo mode, TRA-33 style the log page.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -50,7 +50,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - `src/store/in-memory-log-store.ts`: keeps logs in an array, and returns search results newest first.
 - `src/generator.ts` and `src/generate.ts`: the fake-log generator and its command-line script.
 - `docs/architecture.md`: request flow, layers and testing.
-- `web/`: the React site, built with Vite. It has its own `tsconfig.json` and shares the root `package.json`. `App.tsx` loads logs from `/logs` and shows them in a table. In development, Vite passes `/logs` on to the API on port 3000 (`vite.config.ts`).
+- `web/`: the React site, built with Vite. It has its own `tsconfig.json` and shares the root `package.json`. `App.tsx` loads logs from `/logs` and shows them in a table, with a form to filter by level, service and text. In development, Vite passes `/logs` on to the API on port 3000 (`vite.config.ts`).
 
 ## API
 

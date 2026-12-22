@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Log } from '../src/log.ts';
 import { App } from './App.tsx';
@@ -46,6 +46,20 @@ describe('App', () => {
 
     render(<App />);
 
-    expect(await screen.findByText('No logs yet.')).toBeTruthy();
+    expect(await screen.findByText('No logs found.')).toBeTruthy();
+  });
+
+  it('sends the filters when the user searches', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ logs: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+
+    fireEvent.change(await screen.findByLabelText('Level'), { target: { value: 'error' } });
+    fireEvent.change(screen.getByLabelText('Service'), { target: { value: 'payments' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock).toHaveBeenLastCalledWith('/logs?level=error&service=payments');
   });
 });
