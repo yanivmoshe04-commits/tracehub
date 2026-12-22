@@ -75,3 +75,5 @@ npm run build      # build the site, so npm start can serve it
 npm run lint       # find likely mistakes
 npm run format     # format the code with Prettier
 ```
+
+To work on the site, run `npm start` and `npm run dev:web` in two terminals, then open http://localhost:5173. Vite passes requests for `/logs` on to the server.
