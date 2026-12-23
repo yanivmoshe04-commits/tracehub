@@ -14,10 +14,10 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Put code, commands and variable names in code blocks, on their own lines.
 - You may read any file and run the checks below without asking. I run git commands myself: never commit, push or merge.
 
-## Current state (updated 22 Dec 2026)
+## Current state (updated 23 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, and level, service and text filters on the site (TRA-28).
-- Next, in this order (Linear): TRA-31 demo mode, TRA-33 style the log page.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), and demo mode (TRA-31).
+- Next (Linear): TRA-33 style the log page.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -27,7 +27,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Render, free plan. One web service serves both the API and the React site.
 - Render deploys automatically on every merge to main, after the CI checks pass.
 - The server must listen on host `0.0.0.0` and on the port from the `PORT` environment variable.
-- The free plan sleeps after 15 idle minutes, and logs are kept in memory. So demo mode adds sample logs when the server starts.
+- The free plan sleeps after 15 idle minutes, and logs are kept in memory. So in Render, `DEMO_MODE=true` makes the server add 200 sample logs from the last hour when it starts.
 - Render's Build Command is `npm ci && npm run build`. `web/dist` is not in Git, so Render builds the site on every deploy.
 
 ## Stack and code rules
@@ -43,7 +43,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## Structure
 
 - `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder.
-- `src/server.ts`: the entry point. Creates an `InMemoryLogStore` and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
+- `src/server.ts`: the entry point. Creates an `InMemoryLogStore`, adds the demo logs if `DEMO_MODE` is `true`, and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
+- `src/demo.ts`: `createDemoLogs(now)` creates 200 realistic logs from the hour before `now`, with a payments incident about 20 minutes ago.
 - `src/log.ts`: the `Log` type.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
 - `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`) and `LogFilters`.
@@ -71,6 +72,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ```
 npm start                                         # start the server on port 3000
+DEMO_MODE=true npm start                          # start the server with 200 sample logs
 node src/generate.ts --count 20                   # print 20 fake logs
 node src/generate.ts --count 20 --url http://localhost:3000   # send them to the server
 npm test
