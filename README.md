@@ -71,6 +71,7 @@ Useful commands. Run the checks before every commit:
 npx tsc            # type check
 npx tsc -p web     # type check the site
 npm run dev:web    # start the site for development
+DEMO_MODE=true npm start   # start the server with 200 sample logs
 npm run build      # build the site, so npm start can serve it
 npm run lint       # find likely mistakes
 npm run format     # format the code with Prettier
