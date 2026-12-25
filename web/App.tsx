@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import type { Log } from '../src/log.ts';
 
+function formatTime(timestamp: string): string {
+  return new Date(timestamp).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    fractionalSecondDigits: 3,
+  });
+}
+
 export function App() {
   const [logs, setLogs] = useState<Log[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -46,56 +55,63 @@ export function App() {
     loadLogs({ level, service, text });
   }
 
-  if (loading) {
-    return <p>Loading logs…</p>;
-  }
-  if (error) {
-    return <p>{error}</p>;
-  }
-
   return (
-    <main>
-      <h1>TraceHub</h1>
-      {logs.length === 0 && <p>No logs found.</p>}
-      <form onSubmit={handleSubmit}>
-        <label>
-          Level{' '}
-          <select value={level} onChange={(event) => setLevel(event.target.value)}>
-            <option value="">All</option>
-            <option value="debug">debug</option>
-            <option value="info">info</option>
-            <option value="warn">warn</option>
-            <option value="error">error</option>
-          </select>
-        </label>
-        <label>
-          Service <input value={service} onChange={(event) => setService(event.target.value)} />
-        </label>
-        <label>
-          Text <input value={text} onChange={(event) => setText(event.target.value)} />
-        </label>
-        <button type="submit">Search</button>
-      </form>
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Level</th>
-            <th>Service</th>
-            <th>Message</th>
-          </tr>
-        </thead>
-        <tbody>
-          {logs.map((log, index) => (
-            <tr key={index}>
-              <td>{log.timestamp}</td>
-              <td>{log.level}</td>
-              <td>{log.service}</td>
-              <td>{log.message}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+    <>
+      <header className="header">
+        <h1>TraceHub</h1>
+      </header>
+      <main className="content">
+        <form className="filters" onSubmit={handleSubmit}>
+          <label>
+            Level{' '}
+            <select value={level} onChange={(event) => setLevel(event.target.value)}>
+              <option value="">All</option>
+              <option value="debug">debug</option>
+              <option value="info">info</option>
+              <option value="warn">warn</option>
+              <option value="error">error</option>
+            </select>
+          </label>
+          <label>
+            Service <input value={service} onChange={(event) => setService(event.target.value)} />
+          </label>
+          <label>
+            Text <input value={text} onChange={(event) => setText(event.target.value)} />
+          </label>
+          <button type="submit">Search</button>
+        </form>
+        {loading && <p className="status">Loading logs…</p>}
+        {error && <p className="status status-error">{error}</p>}
+        {!loading && !error && logs.length === 0 && <p className="status">No logs found.</p>}
+        {!loading && !error && logs.length > 0 && (
+          <div className="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Level</th>
+                  <th>Service</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log, index) => (
+                  <tr key={index}>
+                    <td className="time" title={log.timestamp}>
+                      {formatTime(log.timestamp)}
+                    </td>
+                    <td>
+                      <span className={`badge badge-${log.level}`}>{log.level}</span>
+                    </td>
+                    <td>{log.service}</td>
+                    <td>{log.message}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+    </>
   );
 }
