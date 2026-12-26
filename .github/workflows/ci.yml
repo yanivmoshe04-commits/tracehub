@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc
+      - run: npx tsc -p web
       - run: npm test
       - run: npx prettier --check .
-      - run: npx tsc -p web
+      - run: npm run build

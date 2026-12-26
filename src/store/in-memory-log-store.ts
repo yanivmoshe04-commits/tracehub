@@ -29,7 +29,8 @@ export class InMemoryLogStore implements LogStore {
       result = result.filter((log) => log.service === service);
     }
     if (text) {
-      result = result.filter((log) => log.message.includes(text));
+      const needle = text.toLowerCase();
+      result = result.filter((log) => log.message.toLowerCase().includes(needle));
     }
 
     result = [...result].sort((a, b) => toMs(b.timestamp) - toMs(a.timestamp));

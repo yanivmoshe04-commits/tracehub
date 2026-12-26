@@ -68,6 +68,7 @@ node src/generate.ts --count 100 --url http://localhost:3000
 Useful commands. Run the checks before every commit:
 
 ```
+npm test           # run the tests
 npx tsc            # type check
 npx tsc -p web     # type check the site
 npm run dev:web    # start the site for development
