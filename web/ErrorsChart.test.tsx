@@ -19,7 +19,9 @@ describe('ErrorsChart', () => {
       'fetch',
       vi.fn(async () => Response.json({ buckets })),
     );
+
     render(<ErrorsChart />);
+
     expect(await screen.findByTitle(/^3 errors at/)).toBeTruthy();
   });
 
@@ -28,7 +30,9 @@ describe('ErrorsChart', () => {
       'fetch',
       vi.fn(async () => new Response(null, { status: 500 })),
     );
+
     render(<ErrorsChart />);
+    
     expect(await screen.findByText('Could not load the chart.')).toBeTruthy();
   });
 });

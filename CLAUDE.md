@@ -16,8 +16,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 26 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), and the "errors over time" chart (TRA-34).
-- Next: practice the demo. After the demo, ClickHouse.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), and a cleanup before the demo (TRA-35).
+- Next: one shared list of log levels instead of 4 copies (its own PR), and practice the demo. After the demo, ClickHouse.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -57,7 +57,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 - `GET /health` returns `{ status: 'ok' }`.
 - `POST /logs` returns 201 when saved, or 400 when the log is invalid. Required: `timestamp` (ISO), `level` (debug, info, warn or error), `service`, `message`. Optional: `attributes`.
-- `GET /logs` takes the optional filters `from`, `to`, `level`, `service`, `text` and `limit` (default 100, max 1000). It returns `{ logs }`, newest first.
+- `GET /logs` takes the optional filters `from`, `to`, `level`, `service`, `text` (any letter case) and `limit` (default 100, max 1000). It returns `{ logs }`, newest first.
 - `GET /logs/errors-over-time` returns `{ buckets }`: the number of error logs in each of the last 60 minutes, oldest first. Empty minutes have a count of 0.
 
 ## Tests

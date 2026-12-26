@@ -1,8 +1,7 @@
 {
   "name": "tracehub",
   "version": "1.0.0",
-  "description": "A logs-first monitoring platform, inspired by [SigNoz](https://signoz.io).",
-  "main": "index.js",
+  "description": "A logs-first monitoring platform, inspired by SigNoz.",
   "scripts": {
     "test": "vitest run",
     "lint": "eslint .",

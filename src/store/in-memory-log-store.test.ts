@@ -87,6 +87,17 @@ describe('InMemoryLogStore', () => {
     expect(result[0].message).toBe('Payment failed');
   });
 
+  it('filters by text in any letter case', async () => {
+    const store = new InMemoryLogStore();
+    await store.save(makeLog({ message: 'Payment declined' }));
+    await store.save(makeLog({ message: 'User logged in' }));
+
+    const result = await store.search({ text: 'PAYMENT' });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].message).toBe('Payment declined');
+  });
+
   it('filters by service', async () => {
     const store = new InMemoryLogStore();
     await store.save(makeLog({ service: 'payments' }));
