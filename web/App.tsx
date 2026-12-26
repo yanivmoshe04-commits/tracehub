@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import type { Log } from '../src/log.ts';
+import { ErrorsChart } from './ErrorsChart.tsx';
 
 function formatTime(timestamp: string): string {
   return new Date(timestamp).toLocaleTimeString('en-GB', {
@@ -61,6 +62,7 @@ export function App() {
         <h1>TraceHub</h1>
       </header>
       <main className="content">
+        <ErrorsChart />
         <form className="filters" onSubmit={handleSubmit}>
           <label>
             Level{' '}

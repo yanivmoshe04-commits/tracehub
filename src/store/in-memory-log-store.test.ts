@@ -97,4 +97,41 @@ describe('InMemoryLogStore', () => {
     expect(result).toHaveLength(1);
     expect(result[0].service).toBe('payments');
   });
+
+  it('returns one empty bucket per minute, oldest first', async () => {
+    const store = new InMemoryLogStore();
+    const now = new Date('2026-12-25T12:00:30.000Z');
+
+    const result = await store.countErrorsPerMinute(now, 3);
+
+    expect(result).toEqual([
+      { time: '2026-12-25T11:58:00.000Z', count: 0 },
+      { time: '2026-12-25T11:59:00.000Z', count: 0 },
+      { time: '2026-12-25T12:00:00.000Z', count: 0 },
+    ]);
+  });
+
+  it('counts only errors, in the right minute', async () => {
+    const store = new InMemoryLogStore();
+    const now = new Date('2026-12-25T12:00:30.000Z');
+    await store.save(makeLog({ level: 'error', timestamp: '2026-12-25T11:59:10.000Z' }));
+    await store.save(makeLog({ level: 'error', timestamp: '2026-12-25T12:00:05.000Z' }));
+    await store.save(makeLog({ level: 'error', timestamp: '2026-12-25T12:00:20.000Z' }));
+    await store.save(makeLog({ level: 'info', timestamp: '2026-12-25T12:00:15.000Z' }));
+
+    const result = await store.countErrorsPerMinute(now, 3);
+
+    expect(result.map((b) => b.count)).toEqual([0, 1, 2]);
+  });
+
+  it('ignores errors outside the window', async () => {
+    const store = new InMemoryLogStore();
+    const now = new Date('2026-12-25T12:00:30.000Z');
+    await store.save(makeLog({ level: 'error', timestamp: '2026-12-25T11:50:00.000Z' }));
+    await store.save(makeLog({ level: 'error', timestamp: '2026-12-25T12:05:00.000Z' }));
+
+    const result = await store.countErrorsPerMinute(now, 3);
+
+    expect(result.map((b) => b.count)).toEqual([0, 0, 0]);
+  });
 });

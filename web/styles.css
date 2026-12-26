@@ -69,6 +69,45 @@ body {
   cursor: pointer;
 }
 
+.chart-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.chart-box h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.bar {
+  flex: 1;
+  background: var(--error);
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}
+
 .table-box {
   border: 1px solid var(--border);
   border-radius: 8px;
