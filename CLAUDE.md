@@ -14,10 +14,10 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Put code, commands and variable names in code blocks, on their own lines.
 - You may read any file and run the checks below without asking. I run git commands myself: never commit, push or merge.
 
-## Current state (updated 25 Dec 2026)
+## Current state (updated 26 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), and the dark design for the log page (TRA-33).
-- Next: an "errors over time" chart, if there's time before the demo (no Linear issue yet).
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), and the "errors over time" chart (TRA-34).
+- Next: practice the demo. After the demo, ClickHouse.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -47,17 +47,18 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - `src/demo.ts`: `createDemoLogs(now)` creates 200 realistic logs from the hour before `now`, with a payments incident about 20 minutes ago.
 - `src/log.ts`: the `Log` type.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
-- `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`) and `LogFilters`.
+- `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`, `countErrorsPerMinute`), `LogFilters` and `ErrorBucket`.
 - `src/store/in-memory-log-store.ts`: keeps logs in an array, and returns search results newest first.
 - `src/generator.ts` and `src/generate.ts`: the fake-log generator and its command-line script.
 - `docs/architecture.md`: request flow, layers and testing.
-- `web/`: the React site, built with Vite. It has its own `tsconfig.json` and shares the root `package.json`. `App.tsx` loads logs from `/logs` and shows them in a table, with a form to filter by level, service and text. `styles.css` holds all styles, written in plain CSS, with the colors as CSS variables in `:root`. In development, Vite passes `/logs` on to the API on port 3000 (`vite.config.ts`).
+- `web/`: the React site, built with Vite. It has its own `tsconfig.json` and shares the root `package.json`. `App.tsx` loads logs from `/logs` and shows them in a table, with a form to filter by level, service and text. `ErrorsChart.tsx` loads `/logs/errors-over-time` once and draws one bar per minute, in plain CSS. `styles.css` holds all styles, written in plain CSS, with the colors as CSS variables in `:root`. In development, Vite passes `/logs` on to the API on port 3000 (`vite.config.ts`).
 
 ## API
 
 - `GET /health` returns `{ status: 'ok' }`.
 - `POST /logs` returns 201 when saved, or 400 when the log is invalid. Required: `timestamp` (ISO), `level` (debug, info, warn or error), `service`, `message`. Optional: `attributes`.
 - `GET /logs` takes the optional filters `from`, `to`, `level`, `service`, `text` and `limit` (default 100, max 1000). It returns `{ logs }`, newest first.
+- `GET /logs/errors-over-time` returns `{ buckets }`: the number of error logs in each of the last 60 minutes, oldest first. Empty minutes have a count of 0.
 
 ## Tests
 

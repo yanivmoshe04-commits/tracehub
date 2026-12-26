@@ -1,4 +1,4 @@
-import type { LogFilters, LogStore } from './log-store.ts';
+import type { ErrorBucket, LogFilters, LogStore } from './log-store.ts';
 import type { Log } from '../log.ts';
 
 // Timestamps can use different time zones, so compare moments in time, not text.
@@ -38,5 +38,25 @@ export class InMemoryLogStore implements LogStore {
       result = result.slice(0, limit);
     }
     return result;
+  }
+
+  async countErrorsPerMinute(now: Date, minutes: number): Promise<ErrorBucket[]> {
+    const end = Math.floor(now.getTime() / 60_000) * 60_000 + 60_000;
+    const start = end - minutes * 60_000;
+    const buckets: ErrorBucket[] = [];
+    for (let i = 0; i < minutes; i++) {
+      buckets.push({ time: new Date(start + i * 60_000).toISOString(), count: 0 });
+    }
+    for (const log of this.logs) {
+      if (log.level !== 'error') {
+        continue;
+      }
+      const index = Math.floor((toMs(log.timestamp) - start) / 60_000);
+      if (index < 0 || index >= minutes) {
+        continue;
+      }
+      buckets[index].count++;
+    }
+    return buckets;
   }
 }

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildApp } from './app.ts';
 import { InMemoryLogStore } from './store/in-memory-log-store.ts';
 import { join } from 'node:path';
+import type { ErrorBucket } from './store/log-store.ts';
 
 describe('POST /logs', () => {
   it('saves the log and returns 201', async () => {
@@ -140,5 +141,27 @@ describe('GET /', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body).toContain('<title>TraceHub</title>');
+  });
+});
+
+describe('GET /logs/errors-over-time', () => {
+  it('returns 60 buckets with the saved error counted', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store);
+
+    await store.save({
+      timestamp: new Date().toISOString(),
+      level: 'error',
+      service: 'payments',
+      message: 'Card declined',
+    });
+
+    const response = await app.inject({ method: 'GET', url: '/logs/errors-over-time' });
+
+    const { buckets } = response.json<{ buckets: ErrorBucket[] }>();
+
+    expect(response.statusCode).toBe(200);
+    expect(buckets).toHaveLength(60);
+    expect(buckets.reduce((sum, b) => sum + b.count, 0)).toBe(1);
   });
 });

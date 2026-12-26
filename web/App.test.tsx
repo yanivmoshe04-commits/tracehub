@@ -7,7 +7,12 @@ import { App } from './App.tsx';
 function mockFetch(response: Response) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => response),
+    vi.fn(async (url: string) => {
+      if (url === '/logs/errors-over-time') {
+        return Response.json({ buckets: [] });
+      }
+      return response;
+    }),
   );
 }
 
@@ -50,7 +55,12 @@ describe('App', () => {
   });
 
   it('sends the filters when the user searches', async () => {
-    const fetchMock = vi.fn(async () => Response.json({ logs: [] }));
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/logs/errors-over-time') {
+        return Response.json({ buckets: [] });
+      }
+      return Response.json({ logs: [] });
+    });
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
@@ -59,7 +69,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Service'), { target: { value: 'payments' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(fetchMock).toHaveBeenLastCalledWith('/logs?level=error&service=payments');
   });
 });

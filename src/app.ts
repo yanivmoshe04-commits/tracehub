@@ -41,5 +41,10 @@ export function buildApp(store: LogStore, options: { logger?: boolean; webRoot?:
     },
   );
 
+  app.get('/logs/errors-over-time', async () => {
+    const buckets = await store.countErrorsPerMinute(new Date(), 60);
+    return { buckets };
+  });
+
   return app;
 }
