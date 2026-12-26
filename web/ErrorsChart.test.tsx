@@ -32,7 +32,7 @@ describe('ErrorsChart', () => {
     );
 
     render(<ErrorsChart />);
-    
+
     expect(await screen.findByText('Could not load the chart.')).toBeTruthy();
   });
 });
