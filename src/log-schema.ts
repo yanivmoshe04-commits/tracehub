@@ -1,3 +1,5 @@
+import { LEVELS } from './log.ts';
+
 export const logSchema = {
   type: 'object',
   required: ['timestamp', 'level', 'service', 'message'],
@@ -5,7 +7,7 @@ export const logSchema = {
     timestamp: { type: 'string', format: 'date-time' },
     level: {
       type: 'string',
-      enum: ['debug', 'info', 'warn', 'error'],
+      enum: LEVELS,
     },
     service: { type: 'string', minLength: 1 },
     message: { type: 'string', minLength: 1 },
@@ -23,7 +25,7 @@ export const searchQuerySchema = {
     to: { type: 'string', format: 'date-time' },
     level: {
       type: 'string',
-      enum: ['debug', 'info', 'warn', 'error'],
+      enum: LEVELS,
     },
     service: { type: 'string' },
     text: { type: 'string' },

@@ -1,14 +1,14 @@
 import type { Log } from './log.ts';
+import { LEVELS } from './log.ts';
 
-const levels: Log['level'][] = ['info', 'warn', 'error', 'debug'];
 const services: string[] = ['checkout-api', 'auth-service', 'payments'];
 
-function pickRandom<T>(items: T[]): T {
+function pickRandom<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
 export function createRandomLog(): Log {
-  const level = pickRandom(levels);
+  const level = pickRandom(LEVELS);
 
   const log: Log = {
     timestamp: new Date().toISOString(),
