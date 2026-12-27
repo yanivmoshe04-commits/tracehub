@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import type { Log } from '../src/log.ts';
 import { ErrorsChart } from './ErrorsChart.tsx';
+import { LEVELS } from '../src/log.ts';
 
 function formatTime(timestamp: string): string {
   return new Date(timestamp).toLocaleTimeString('en-GB', {
@@ -68,10 +69,11 @@ export function App() {
             Level{' '}
             <select value={level} onChange={(event) => setLevel(event.target.value)}>
               <option value="">All</option>
-              <option value="debug">debug</option>
-              <option value="info">info</option>
-              <option value="warn">warn</option>
-              <option value="error">error</option>
+              {LEVELS.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
             </select>
           </label>
           <label>

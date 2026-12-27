@@ -14,10 +14,10 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Put code, commands and variable names in code blocks, on their own lines.
 - You may read any file and run the checks below without asking. I run git commands myself: never commit, push or merge.
 
-## Current state (updated 26 Dec 2026)
+## Current state (updated 27 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), and a cleanup before the demo (TRA-35).
-- Next: one shared list of log levels instead of 4 copies (its own PR), and practice the demo. After the demo, ClickHouse.
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), a cleanup before the demo (TRA-35), and one shared list of log levels (TRA-36).
+- Next: practice the demo. After the demo, ClickHouse.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
 - Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
@@ -45,7 +45,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder.
 - `src/server.ts`: the entry point. Creates an `InMemoryLogStore`, adds the demo logs if `DEMO_MODE` is `true`, and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/demo.ts`: `createDemoLogs(now)` creates 200 realistic logs from the hour before `now`, with a payments incident about 20 minutes ago.
-- `src/log.ts`: the `Log` type.
+- `src/log.ts`: `LEVELS`, the one list of log levels, the `Level` type built from it, and the `Log` type. The schemas, the generator and the site's Level dropdown all use `LEVELS`, so a new level is added in one place.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
 - `src/store/log-store.ts`: the `LogStore` interface (`save`, `search`, `countErrorsPerMinute`), `LogFilters` and `ErrorBucket`.
 - `src/store/in-memory-log-store.ts`: keeps logs in an array, and returns search results newest first.
