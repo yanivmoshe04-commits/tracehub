@@ -53,8 +53,7 @@ describe('App', () => {
 
     expect(await screen.findByText('No logs found.')).toBeTruthy();
   });
-
-  it('sends the filters when the user searches', async () => {
+  it('searches as the user changes the filters', async () => {
     const fetchMock = vi.fn(async (url: string) => {
       if (url === '/logs/errors-over-time') {
         return Response.json({ buckets: [] });
@@ -67,9 +66,30 @@ describe('App', () => {
 
     fireEvent.change(await screen.findByLabelText('Level'), { target: { value: 'error' } });
     fireEvent.change(screen.getByLabelText('Service'), { target: { value: 'payments' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    expect(fetchMock).toHaveBeenLastCalledWith('/logs?level=error&service=payments');
+    await vi.waitFor(() =>
+      expect(fetchMock).toHaveBeenLastCalledWith('/logs?level=error&service=payments'),
+    );
+  });
+
+  it('sends one request when the filters change quickly', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/logs/errors-over-time') {
+        return Response.json({ buckets: [] });
+      }
+      return Response.json({ logs: [] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+
+    fireEvent.change(await screen.findByLabelText('Level'), { target: { value: 'error' } });
+    fireEvent.change(screen.getByLabelText('Service'), { target: { value: 'payments' } });
+
+    await vi.waitFor(() =>
+      expect(fetchMock).toHaveBeenLastCalledWith('/logs?level=error&service=payments'),
+    );
+    const logsCalls = fetchMock.mock.calls.filter(([url]) => url !== '/logs/errors-over-time');
+    expect(logsCalls).toHaveLength(1);
   });
 });
