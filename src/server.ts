@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import { createDemoLogs } from './demo.ts';
 
 const store = new InMemoryLogStore();
-const app = buildApp(store, { logger: true, webRoot: join(import.meta.dirname, '../web/dist') });
+const app = buildApp(store, {
+  logger: true,
+  webRoot: join(import.meta.dirname, '../web/dist'),
+  ingestKey: process.env.INGEST_KEY,
+});
 const port = Number(process.env.PORT ?? 3000);
 
 if (process.env.DEMO_MODE === 'true') {
@@ -12,6 +16,10 @@ if (process.env.DEMO_MODE === 'true') {
     await store.save(log);
   }
   app.log.info('Demo mode: added sample logs');
+}
+
+if (!process.env.INGEST_KEY) {
+  app.log.warn('INGEST_KEY is not set, so POST /logs will refuse every log');
 }
 
 try {

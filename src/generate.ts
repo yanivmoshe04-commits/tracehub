@@ -15,10 +15,20 @@ if (urlIndex !== -1) {
   }
 }
 
-async function sendLog(url: string, log: Log): Promise<void> {
+let key: string | undefined;
+const keyIndex = process.argv.indexOf('--key');
+if (keyIndex !== -1) {
+  key = process.argv[keyIndex + 1];
+}
+if (url && !key) {
+  console.error('Please provide the access key with --key <key> when using --url');
+  process.exit(1);
+}
+
+async function sendLog(url: string, log: Log, key: string): Promise<void> {
   const response = await fetch(`${url}/logs`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify(log),
   });
 
@@ -68,9 +78,9 @@ for (let i = 0; i < count; i++) {
   } else {
     log = createRandomLog();
   }
-  if (url) {
+  if (url && key) {
     try {
-      await sendLog(url, log);
+      await sendLog(url, log, key);
     } catch {
       console.error('Failed to send log to server at', url);
       process.exit(1);

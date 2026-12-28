@@ -16,11 +16,11 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 28 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), a cleanup before the demo (TRA-35), one shared list of log levels (TRA-36), and search as you type, with debouncing (TRA-37).
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), a cleanup before the demo (TRA-35), one shared list of log levels (TRA-36), search as you type, with debouncing (TRA-37), and an access key for sending logs (TRA-38).
 - Next: practice the demo. After the demo, ClickHouse.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
-- Later: ClickHouse (Mar–Apr 2027), an access key for senders, deleting old logs, and a load test (about 3,000 logs per second).
+- Later: ClickHouse (Mar–Apr 2027), deleting old logs, and a load test (about 3,000 logs per second).
 
 ## Deployment plan
 
@@ -28,6 +28,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Render deploys automatically on every merge to main, after the CI checks pass.
 - The server must listen on host `0.0.0.0` and on the port from the `PORT` environment variable.
 - The free plan sleeps after 15 idle minutes, and logs are kept in memory. So in Render, `DEMO_MODE=true` makes the server add 200 sample logs from the last hour when it starts.
+- Render has `INGEST_KEY` set to a long random secret. Only senders with this key can add logs. It is never written in the code or in Git.
 - Render's Build Command is `npm ci && npm run build`. `web/dist` is not in Git, so Render builds the site on every deploy.
 
 ## Stack and code rules
@@ -42,8 +43,8 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Structure
 
-- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder.
-- `src/server.ts`: the entry point. Creates an `InMemoryLogStore`, adds the demo logs if `DEMO_MODE` is `true`, and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
+- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder. `options.ingestKey` is the access key for `POST /logs`: without it, every log is refused.
+- `src/server.ts`: the entry point. Creates an `InMemoryLogStore`, adds the demo logs if `DEMO_MODE` is `true`, passes `INGEST_KEY` to the app (and warns if it's missing), and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/demo.ts`: `createDemoLogs(now)` creates 200 realistic logs from the hour before `now`, with a payments incident about 20 minutes ago.
 - `src/log.ts`: `LEVELS`, the one list of log levels, the `Level` type built from it, and the `Log` type. The schemas, the generator and the site's Level dropdown all use `LEVELS`, so a new level is added in one place.
 - `src/log-schema.ts`: the JSON schemas for a log and for search filters.
@@ -56,7 +57,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## API
 
 - `GET /health` returns `{ status: 'ok' }`.
-- `POST /logs` returns 201 when saved, or 400 when the log is invalid. Required: `timestamp` (ISO), `level` (debug, info, warn or error), `service`, `message`. Optional: `attributes`.
+- `POST /logs` needs the header `Authorization: Bearer <INGEST_KEY>`. Without the right key it returns 401, before the body is checked. The key is compared with a constant-time check (SHA-256 hashes and `timingSafeEqual`). Otherwise it returns 201 when saved, or 400 when the log is invalid. Required: `timestamp` (ISO), `level` (debug, info, warn or error), `service`, `message`. Optional: `attributes`.
 - `GET /logs` takes the optional filters `from`, `to`, `level`, `service` (part of the name, any letter case), `text` (any letter case) and `limit` (default 100, max 1000). It returns `{ logs }`, newest first.
 - `GET /logs/errors-over-time` returns `{ buckets }`: the number of error logs in each of the last 60 minutes, oldest first. Empty minutes have a count of 0.
 
@@ -65,6 +66,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 - Test files sit next to the file they test: `<name>.test.ts`.
 - Test through the public API, with `app.inject()` or the store's methods. Never read private fields.
 - Each test creates its own fresh `InMemoryLogStore`.
+- Tests that send logs create the app with `{ ingestKey: key }` and send `authorization: Bearer ${key}`. Reading routes need no key.
 - Don't assert exact random values.
 - Site tests (`web/*.test.tsx`) start with `// @vitest-environment happy-dom`, which gives them a fake browser. They use React Testing Library to render a component and find text on the page.
 - Site tests replace `fetch` with a fake one (`vi.stubGlobal`), so they don't need a running server. Look for text that only appears when the case works, not "Loading logs…".
@@ -72,10 +74,10 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 ## Commands
 
 ```
-npm start                                         # start the server on port 3000
+INGEST_KEY=dev-key npm start                      # start the server on port 3000; senders need this key
 DEMO_MODE=true npm start                          # start the server with 200 sample logs
 node src/generate.ts --count 20                   # print 20 fake logs
-node src/generate.ts --count 20 --url http://localhost:3000   # send them to the server
+node src/generate.ts --count 20 --url http://localhost:3000 --key dev-key   # send them to the server
 npm test
 npm run lint
 npx tsc

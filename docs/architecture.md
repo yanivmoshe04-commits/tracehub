@@ -23,14 +23,17 @@ There is no separate "service" layer. The routes are short enough to call the st
 
 ### Receiving a log (`POST /logs`)
 
-1. Fastify checks the body against `logSchema`. If it is invalid (for example, no `timestamp` or an unknown `level`), it stops and returns **400 Bad Request** with a message saying what is wrong.
-2. The route calls `store.save(log)`.
-3. The route returns **201 Created**.
+1. An `onRequest` hook checks the access key, before the body is even read. The sender must send `Authorization: Bearer <key>`, where the key is the server's `INGEST_KEY`. If the header is missing or wrong, or the server has no key set, it stops and returns **401 Unauthorized**. The key is compared in constant time (both sides are hashed with SHA-256, then compared with `timingSafeEqual`), so the time a check takes doesn't reveal how much of a guess was right.
+2. Fastify checks the body against `logSchema`. If it is invalid (for example, no `timestamp` or an unknown `level`), it stops and returns **400 Bad Request** with a message saying what is wrong.
+3. The route calls `store.save(log)`.
+4. The route returns **201 Created**.
+
+Reading (`GET /logs`, the chart and the site) needs no key, so the demo can be opened by anyone.
 
 ### Searching logs (`GET /logs`)
 
 1. Fastify checks the query against `searchQuerySchema`, and fills in `limit` (default 100) if it is missing.
-2. The route calls `store.search(filters)`. The store filters by time, level, service and text (any letter case), and sorts newest first.
+2. The route calls `store.search(filters)`. The store filters by time, level, service (part of the name, any letter case) and text (any letter case), and sorts newest first.
 3. The route returns `{ logs }`.
 
 ### Errors over time (`GET /logs/errors-over-time`)
@@ -60,14 +63,14 @@ Switching from one to the other changes one line in `src/server.ts`. The routes,
 
 ## The site
 
-- `web/App.tsx` loads `/logs` when the page opens and again when the user presses Search, and shows the results in a table.
+- `web/App.tsx` loads `/logs` when the page opens and again whenever a filter changes, and shows the results in a table. It waits 300 ms after the last change before it sends the request (debouncing), and ignores answers to searches that are already outdated.
 - `web/ErrorsChart.tsx` loads `/logs/errors-over-time` once, and draws one bar per minute with plain CSS. Each bar's height is its count compared to the largest count.
 - In development, Vite serves the site on port 5173 and passes `/logs` requests on to the API on port 3000.
 - In production, `npm run build` builds the site into `web/dist`, and Fastify serves those files (the `webRoot` option of `buildApp`).
 
 ## Demo mode
 
-Logs are kept in memory, and Render's free plan sleeps after 15 idle minutes, so they would be lost. When `DEMO_MODE=true`, `src/server.ts` saves 200 sample logs from `createDemoLogs(now)` before it starts listening: logs from the last hour, with a payments incident about 20 minutes ago.
+Logs are kept in memory, and Render's free plan sleeps after 15 idle minutes, so they would be lost. When `DEMO_MODE=true`, `src/server.ts` saves 200 sample logs from `createDemoLogs(now)` before it starts listening: logs from the last hour, with a payments incident about 20 minutes ago. They are saved straight to the store, not over HTTP, so they need no access key.
 
 ## Testing
 

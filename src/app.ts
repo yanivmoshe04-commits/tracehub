@@ -3,8 +3,19 @@ import type { Log } from './log.ts';
 import type { LogFilters, LogStore } from './store/log-store.ts';
 import { logSchema, searchQuerySchema } from './log-schema.ts';
 import fastifyStatic from '@fastify/static';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
-export function buildApp(store: LogStore, options: { logger?: boolean; webRoot?: string } = {}) {
+function sameSecret(a: string, b: string): boolean {
+  const hashA = createHash('sha256').update(a).digest();
+  const hashB = createHash('sha256').update(b).digest();
+
+  return timingSafeEqual(hashA, hashB);
+}
+
+export function buildApp(
+  store: LogStore,
+  options: { logger?: boolean; webRoot?: string; ingestKey?: string } = {},
+) {
   const app = Fastify({
     logger: options.logger ?? false,
     // An attribute value can be one of several types, and the validator warns about that by default.
@@ -22,6 +33,12 @@ export function buildApp(store: LogStore, options: { logger?: boolean; webRoot?:
   app.post<{ Body: Log }>(
     '/logs',
     {
+      onRequest: async (request, reply) => {
+        const header = request.headers.authorization;
+        if (!options.ingestKey || !sameSecret(header ?? '', `Bearer ${options.ingestKey}`)) {
+          return reply.status(401).send({ error: 'Missing or wrong access key' });
+        }
+      },
       schema: {
         body: logSchema,
       },

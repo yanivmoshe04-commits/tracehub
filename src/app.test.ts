@@ -4,12 +4,15 @@ import { InMemoryLogStore } from './store/in-memory-log-store.ts';
 import { join } from 'node:path';
 import type { ErrorBucket } from './store/log-store.ts';
 
+const key = 'test-key';
+
 describe('POST /logs', () => {
   it('saves the log and returns 201', async () => {
     const store = new InMemoryLogStore();
-    const app = buildApp(store);
+    const app = buildApp(store, { ingestKey: key });
 
     const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
       method: 'POST',
       url: '/logs',
       payload: {
@@ -28,9 +31,10 @@ describe('POST /logs', () => {
 
   it('returns 400 when timestamp is missing', async () => {
     const store = new InMemoryLogStore();
-    const app = buildApp(store);
+    const app = buildApp(store, { ingestKey: key });
 
     const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
       method: 'POST',
       url: '/logs',
       payload: {
@@ -46,9 +50,10 @@ describe('POST /logs', () => {
 
   it('returns 400 for an unknown level', async () => {
     const store = new InMemoryLogStore();
-    const app = buildApp(store);
+    const app = buildApp(store, { ingestKey: key });
 
     const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
       method: 'POST',
       url: '/logs',
       payload: {
@@ -65,10 +70,11 @@ describe('POST /logs', () => {
 
   it('saves attributes that are text, numbers or booleans', async () => {
     const store = new InMemoryLogStore();
-    const app = buildApp(store);
+    const app = buildApp(store, { ingestKey: key });
     const attributes = { orderId: '123', durationMs: 45, retried: true };
 
     const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
       method: 'POST',
       url: '/logs',
       payload: {
@@ -87,9 +93,10 @@ describe('POST /logs', () => {
 
   it('returns 400 when an attribute is an object', async () => {
     const store = new InMemoryLogStore();
-    const app = buildApp(store);
+    const app = buildApp(store, { ingestKey: key });
 
     const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
       method: 'POST',
       url: '/logs',
       payload: {
@@ -163,5 +170,69 @@ describe('GET /logs/errors-over-time', () => {
     expect(response.statusCode).toBe(200);
     expect(buckets).toHaveLength(60);
     expect(buckets.reduce((sum, b) => sum + b.count, 0)).toBe(1);
+  });
+});
+
+describe('POST /logs access key', () => {
+  it('returns 401 without a key', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store, { ingestKey: key });
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/logs',
+      payload: {
+        timestamp: '2026-12-13T14:00:00.000Z',
+        level: 'error',
+        service: 'payments',
+        message: 'Card declined',
+      },
+    });
+
+    expect(response.statusCode).toBe(401);
+    const saved = await store.search({});
+    expect(saved).toHaveLength(0);
+  });
+
+  it('returns 401 with a wrong key', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store, { ingestKey: key });
+
+    const response = await app.inject({
+      headers: { authorization: 'Bearer wrong-key' },
+      method: 'POST',
+      url: '/logs',
+      payload: {
+        timestamp: '2026-12-13T14:00:00.000Z',
+        level: 'error',
+        service: 'payments',
+        message: 'Card declined',
+      },
+    });
+
+    expect(response.statusCode).toBe(401);
+    const saved = await store.search({});
+    expect(saved).toHaveLength(0);
+  });
+
+  it('returns 401 when the server has no key set', async () => {
+    const store = new InMemoryLogStore();
+    const app = buildApp(store);
+
+    const response = await app.inject({
+      headers: { authorization: `Bearer ${key}` },
+      method: 'POST',
+      url: '/logs',
+      payload: {
+        timestamp: '2026-12-13T14:00:00.000Z',
+        level: 'error',
+        service: 'payments',
+        message: 'Card declined',
+      },
+    });
+
+    expect(response.statusCode).toBe(401);
+    const saved = await store.search({});
+    expect(saved).toHaveLength(0);
   });
 });
