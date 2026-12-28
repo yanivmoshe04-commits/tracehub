@@ -16,7 +16,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Current state (updated 28 Dec 2026)
 
-- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), a cleanup before the demo (TRA-35), one shared list of log levels (TRA-36), search as you type, with debouncing (TRA-37), and an access key for sending logs (TRA-38).
+- Done: `POST /logs` with JSON Schema validation, `GET /logs` with filters, the fake-log generator (it can send to the server with `--url`), tests, CI, the deployment to Render (TRA-29), the React + Vite setup (TRA-26), Fastify serving the built site (TRA-30), the log table (TRA-27), tests for the site, level, service and text filters on the site (TRA-28), demo mode (TRA-31), the dark design for the log page (TRA-33), the "errors over time" chart (TRA-34), a cleanup before the demo (TRA-35), one shared list of log levels (TRA-36), search as you type, with debouncing (TRA-37), an access key for sending logs (TRA-38), and browser caching for the site's files (TRA-39).
 - Next: practice the demo. After the demo, ClickHouse.
 - Club demo: 25 Jan 2027. It must be online, not local.
 - Course submission: 2 Jul 2027.
@@ -43,7 +43,7 @@ A logs-first monitoring platform inspired by SigNoz. A learning and portfolio pr
 
 ## Structure
 
-- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder. `options.ingestKey` is the access key for `POST /logs`: without it, every log is refused.
+- `src/app.ts`: `buildApp(store, options)` creates the Fastify app and its routes. The store is passed in, so tests can use their own. If `options.webRoot` is set, it also serves the site from that folder. Files in `assets/` have a hash of their content in their name, so they are cached for a year (`immutable`). `index.html` is not, so a new deploy shows up right away. `options.ingestKey` is the access key for `POST /logs`: without it, every log is refused.
 - `src/server.ts`: the entry point. Creates an `InMemoryLogStore`, adds the demo logs if `DEMO_MODE` is `true`, passes `INGEST_KEY` to the app (and warns if it's missing), and starts the server on host `0.0.0.0`, on the port from `PORT` (default 3000).
 - `src/demo.ts`: `createDemoLogs(now)` creates 200 realistic logs from the hour before `now`, with a payments incident about 20 minutes ago.
 - `src/log.ts`: `LEVELS`, the one list of log levels, the `Level` type built from it, and the `Log` type. The schemas, the generator and the site's Level dropdown all use `LEVELS`, so a new level is added in one place.
