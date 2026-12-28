@@ -3,6 +3,8 @@ import { buildApp } from './app.ts';
 import { InMemoryLogStore } from './store/in-memory-log-store.ts';
 import { join } from 'node:path';
 import type { ErrorBucket } from './store/log-store.ts';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 
 const key = 'test-key';
 
@@ -148,6 +150,20 @@ describe('GET /', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body).toContain('<title>TraceHub</title>');
+  });
+
+  it('caches the hashed files in assets for a year, but not index.html', async () => {
+    const store = new InMemoryLogStore();
+    const root = await mkdtemp(join(tmpdir(), 'tracehub-site-'));
+    await mkdir(join(root, 'assets'));
+    await writeFile(join(root, 'index.html'), '<title>TraceHub</title>');
+    await writeFile(join(root, 'assets', 'app-abc123.js'), 'console.log(1);');
+    const app = buildApp(store, { webRoot: root });
+    const asset = await app.inject({ method: 'GET', url: '/assets/app-abc123.js' });
+    const page = await app.inject({ method: 'GET', url: '/' });
+
+    expect(page.headers['cache-control']).not.toContain('immutable');
+    expect(asset.headers['cache-control']).toBe('public, max-age=31536000, immutable');
   });
 });
 

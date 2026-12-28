@@ -23,7 +23,14 @@ export function buildApp(
   });
 
   if (options.webRoot) {
-    app.register(fastifyStatic, { root: options.webRoot });
+    app.register(fastifyStatic, {
+      root: options.webRoot,
+      setHeaders: (reply, path) => {
+        if (path.includes('/assets/')) {
+          reply.header('cache-control', 'public, max-age=31536000, immutable');
+        }
+      },
+    });
   }
 
   app.get('/health', async function () {

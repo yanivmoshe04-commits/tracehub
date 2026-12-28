@@ -66,7 +66,7 @@ Switching from one to the other changes one line in `src/server.ts`. The routes,
 - `web/App.tsx` loads `/logs` when the page opens and again whenever a filter changes, and shows the results in a table. It waits 300 ms after the last change before it sends the request (debouncing), and ignores answers to searches that are already outdated.
 - `web/ErrorsChart.tsx` loads `/logs/errors-over-time` once, and draws one bar per minute with plain CSS. Each bar's height is its count compared to the largest count.
 - In development, Vite serves the site on port 5173 and passes `/logs` requests on to the API on port 3000.
-- In production, `npm run build` builds the site into `web/dist`, and Fastify serves those files (the `webRoot` option of `buildApp`).
+- In production, `npm run build` builds the site into `web/dist`, and Fastify serves those files (the `webRoot` option of `buildApp`). Vite puts a hash of each file's content in its name (for example `index--DaAWH7V.js`), so the files in `assets/` are sent with `cache-control: public, max-age=31536000, immutable`: the browser keeps them for a year and doesn't ask again. `index.html` keeps the default (`max-age=0`), so the browser checks it on every visit and picks up new file names after a deploy.
 
 ## Demo mode
 
