@@ -44,12 +44,13 @@ You need [Node.js](https://nodejs.org) 22.18 or newer (for example from nodejs.o
 
 ## Generating logs
 
-| Flag              | Required | What it does                                                                 |
-| ----------------- | -------- | ---------------------------------------------------------------------------- |
-| `--count <n>`     | yes      | How many logs to create                                                      |
-| `--rate <n>`      | no       | How many logs per second. Without it, logs are created as fast as possible   |
-| `--bursts`        | no       | Sometimes starts an error burst: 10–30 errors in a row from the same service |
-| `--url <address>` | no       | Sends each log to the TraceHub server at this address instead of printing it |
+| Flag              | Required     | What it does                                                                 |
+| ----------------- | ------------ | ---------------------------------------------------------------------------- |
+| `--count <n>`     | yes          | How many logs to create                                                      |
+| `--rate <n>`      | no           | How many logs per second. Without it, logs are created as fast as possible   |
+| `--bursts`        | no           | Sometimes starts an error burst: 10–30 errors in a row from the same service |
+| `--url <address>` | no           | Sends each log to the TraceHub server at this address instead of printing it |
+| `--key <key>`     | with `--url` | The access key the server expects (its `INGEST_KEY`)                         |
 
 Example: 1,000 logs at 50 per second, with error bursts:
 
@@ -57,11 +58,19 @@ Example: 1,000 logs at 50 per second, with error bursts:
 node src/generate.ts --count 1000 --rate 50 --bursts
 ```
 
-To send logs to a running server, start it with `npm start`, then in a second terminal:
+Sending logs needs an access key. The server only accepts logs with the key from its `INGEST_KEY` environment variable, and refuses every log (401) if it isn't set. Start the server with a key of your choice:
 
 ```
-node src/generate.ts --count 100 --url http://localhost:3000
+INGEST_KEY=dev-key npm start
 ```
+
+Then, in a second terminal, send logs with the same key:
+
+```
+node src/generate.ts --count 100 --url http://localhost:3000 --key dev-key
+```
+
+Any other app sends its logs the same way, with the header `Authorization: Bearer <key>`. Reading logs (the site, `GET /logs`) needs no key.
 
 ## Development
 
