@@ -109,6 +109,17 @@ describe('InMemoryLogStore', () => {
     expect(result[0].service).toBe('payments');
   });
 
+  it('filters by part of the service name in any letter case', async () => {
+    const store = new InMemoryLogStore();
+    await store.save(makeLog({ service: 'payments' }));
+    await store.save(makeLog({ service: 'users' }));
+
+    const result = await store.search({ service: 'PAY' });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].service).toBe('payments');
+  });
+
   it('returns one empty bucket per minute, oldest first', async () => {
     const store = new InMemoryLogStore();
     const now = new Date('2026-12-25T12:00:30.000Z');

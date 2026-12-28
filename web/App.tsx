@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { SubmitEvent } from 'react';
 import type { Log } from '../src/log.ts';
 import { ErrorsChart } from './ErrorsChart.tsx';
 import { LEVELS } from '../src/log.ts';
@@ -21,41 +20,43 @@ export function App() {
   const [service, setService] = useState('');
   const [text, setText] = useState('');
 
-  async function loadLogs(filters: { level: string; service: string; text: string }) {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      if (filters.level) {
-        params.set('level', filters.level);
-      }
-      if (filters.service) {
-        params.set('service', filters.service);
-      }
-      if (filters.text) {
-        params.set('text', filters.text);
-      }
-      const response = await fetch(`/logs?${params}`);
-      if (!response.ok) {
-        throw new Error(`Server answered ${response.status}`);
-      }
-      const body: { logs: Log[] } = await response.json();
-      setLogs(body.logs);
-    } catch {
-      setError('Could not load logs. Try again in a minute.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadLogs({ level: '', service: '', text: '' });
-  }, []);
+    let ignore = false;
+    async function loadLogs(filters: { level: string; service: string; text: string }) {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (filters.level) {
+          params.set('level', filters.level);
+        }
+        if (filters.service) {
+          params.set('service', filters.service);
+        }
+        if (filters.text) {
+          params.set('text', filters.text);
+        }
+        const response = await fetch(`/logs?${params}`);
+        if (!response.ok) {
+          throw new Error(`Server answered ${response.status}`);
+        }
+        const body: { logs: Log[] } = await response.json();
+        if (!ignore) setLogs(body.logs);
+      } catch {
+        if (!ignore) setError('Could not load logs. Try again in a minute.');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    loadLogs({ level, service, text });
-  }
+    const timer = setTimeout(() => {
+      loadLogs({ level, service, text });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      ignore = true;
+    };
+  }, [level, service, text]);
 
   return (
     <>
@@ -64,7 +65,7 @@ export function App() {
       </header>
       <main className="content">
         <ErrorsChart />
-        <form className="filters" onSubmit={handleSubmit}>
+        <div className="filters">
           <label>
             Level{' '}
             <select value={level} onChange={(event) => setLevel(event.target.value)}>
@@ -82,12 +83,11 @@ export function App() {
           <label>
             Text <input value={text} onChange={(event) => setText(event.target.value)} />
           </label>
-          <button type="submit">Search</button>
-        </form>
-        {loading && <p className="status">Loading logs…</p>}
+        </div>
+        {loading && logs.length === 0 && <p className="status">Loading logs…</p>}
         {error && <p className="status status-error">{error}</p>}
         {!loading && !error && logs.length === 0 && <p className="status">No logs found.</p>}
-        {!loading && !error && logs.length > 0 && (
+        {!error && logs.length > 0 && (
           <div className="table-box">
             <table>
               <thead>

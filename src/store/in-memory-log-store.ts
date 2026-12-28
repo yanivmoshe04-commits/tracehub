@@ -26,11 +26,12 @@ export class InMemoryLogStore implements LogStore {
       result = result.filter((log) => log.level === level);
     }
     if (service) {
-      result = result.filter((log) => log.service === service);
+      const needleService = service.toLowerCase();
+      result = result.filter((log) => log.service.toLowerCase().includes(needleService));
     }
     if (text) {
-      const needle = text.toLowerCase();
-      result = result.filter((log) => log.message.toLowerCase().includes(needle));
+      const needleText = text.toLowerCase();
+      result = result.filter((log) => log.message.toLowerCase().includes(needleText));
     }
 
     result = [...result].sort((a, b) => toMs(b.timestamp) - toMs(a.timestamp));
